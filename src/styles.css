@@ -1,0 +1,121 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: #000000;
+  color: #ffb6d2;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+  touch-action: none;
+}
+
+.stage {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  background: #000000;
+  overflow: hidden;
+}
+
+.portrait-canvas {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  background: #000000;
+  cursor: default;
+}
+
+.portrait-canvas.interactive {
+  cursor: grab;
+}
+
+.portrait-canvas.interactive:active,
+.portrait-canvas.interactive.dragging {
+  cursor: grabbing;
+}
+
+.yt-audio-host {
+  position: fixed;
+  width: 240px;
+  height: 240px;
+  left: 0;
+  bottom: 0;
+  opacity: 0.001;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+/* Final Scene 5 Presentation Overlay */
+.finale-overlay {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 24px;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 1.1s ease, transform 1.1s ease;
+}
+
+.finale-overlay.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.finale-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.ghost-btn {
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 182, 210, 0.28);
+  background: rgba(10, 3, 7, 0.62);
+  backdrop-filter: blur(8px);
+  color: rgba(255, 182, 210, 0.9);
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.25s ease, background 0.25s ease, color 0.25s ease, transform 0.2s ease;
+}
+
+.ghost-btn:hover {
+  border-color: rgba(255, 182, 210, 0.65);
+  background: rgba(36, 10, 22, 0.8);
+  color: #ffe2ee;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 640px) {
+  .finale-overlay {
+    bottom: 18px;
+    gap: 10px;
+  }
+}
