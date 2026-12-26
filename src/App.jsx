@@ -636,16 +636,16 @@ export default function App() {
           if (glowCursor.intensity > 0.01) {
             const worldX = (glowCursor.x - viewW / 2 - camera.panX) / camera.zoom + viewW / 2;
             const worldY = (glowCursor.y - viewH / 2 - camera.panY) / camera.zoom + viewH / 2;
-            const rOuter = (Math.min(viewW, viewH) * 0.22) / Math.max(1, camera.zoom * 0.7);
+            const rOuter = (Math.min(viewW, viewH) * 0.28) / Math.max(1, camera.zoom * 0.7);
 
             ctx.save();
             ctx.globalCompositeOperation = 'lighter';
             const grad = ctx.createRadialGradient(worldX, worldY, 0, worldX, worldY, rOuter);
-            const peak = (0.14 * glowCursor.intensity).toFixed(3);
-            const mid = (0.05 * glowCursor.intensity).toFixed(3);
-            grad.addColorStop(0, `rgba(255, 198, 224, ${peak})`);
-            grad.addColorStop(0.5, `rgba(255, 150, 196, ${mid})`);
-            grad.addColorStop(1, 'rgba(255, 150, 196, 0)');
+            const peak = (0.36 * glowCursor.intensity).toFixed(3);
+            const mid = (0.16 * glowCursor.intensity).toFixed(3);
+            grad.addColorStop(0, `rgba(255, 206, 230, ${peak})`);
+            grad.addColorStop(0.5, `rgba(255, 148, 198, ${mid})`);
+            grad.addColorStop(1, 'rgba(255, 148, 198, 0)');
             ctx.fillStyle = grad;
             ctx.beginPath();
             ctx.arc(worldX, worldY, rOuter, 0, Math.PI * 2);
