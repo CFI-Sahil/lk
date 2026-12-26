@@ -272,7 +272,7 @@ export function buildPortraitParticles(img, viewportWidth, viewportHeight) {
       const mainColor = luminanceToPink(avgLum, alphaMax);
       if (!mainColor.css && subColors.every((c) => !c)) continue;
 
-      // Organic elliptical origin inside "I Love You Kajal" center area
+      // Organic elliptical origin inside the opening quote center area
       const heroAngle = rand() * Math.PI * 2;
       const heroRad = Math.sqrt(rand());
       const heroSpanX = Math.min(viewportWidth * 0.36, 360);

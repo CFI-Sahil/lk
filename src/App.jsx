@@ -235,7 +235,7 @@ export default function App() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.floor(viewW * dpr);
       canvas.height = Math.floor(viewH * dpr);
-      ambientMotes = createAmbientMotes(26, viewW, viewH);
+      ambientMotes = createAmbientMotes(40, viewW, viewH);
       splashItems = createSplashElements(viewW, viewH);
       needsRender = true;
     };
@@ -334,7 +334,7 @@ export default function App() {
         'splash'
       );
 
-      // Scene 2: "I Love You Kajal" slowly fades in amid the pink splash
+      // Scene 2: Opening quote slowly fades in amid the pink splash
       timeline.to(
         anim,
         {
@@ -349,7 +349,7 @@ export default function App() {
 
       timeline.to({}, { duration: 3.0 });
 
-      // Scene 3: Splash & "I Love You Kajal" zoom/swirl into thousands of "I Love You" particles
+      // Scene 3: Splash & opening quote zoom/swirl into thousands of "I Love You" particles
       timeline.to(
         anim,
         {
@@ -424,8 +424,13 @@ export default function App() {
       });
     };
 
+    let lastElapsedSec = 0;
+
     const renderFrame = (now) => {
-      const elapsedSec = (now - startTime) * 0.001;
+      if (isDisposed) return;
+      try {
+      const elapsedSec = Math.max(0, (now - startTime) * 0.001);
+      lastElapsedSec = elapsedSec;
       const inScene5 = portraitData && anim.portraitSettle >= 0.99 && anim.gatherProgress >= 0.999;
 
       if (inScene5 && camera.interactive) {
@@ -436,7 +441,6 @@ export default function App() {
       }
 
       if (!needsRender && !inScene5) {
-        rafId = requestAnimationFrame(renderFrame);
         return;
       }
 
@@ -632,7 +636,7 @@ export default function App() {
             ctx.restore();
           }
 
-          // Soft candlelight glow following the cursor
+          // Bright pink glow following the cursor
           if (glowCursor.intensity > 0.01) {
             const worldX = (glowCursor.x - viewW / 2 - camera.panX) / camera.zoom + viewW / 2;
             const worldY = (glowCursor.y - viewH / 2 - camera.panY) / camera.zoom + viewH / 2;
@@ -659,14 +663,14 @@ export default function App() {
             ctx.globalCompositeOperation = 'lighter';
             for (let i = ripples.length - 1; i >= 0; i--) {
               const rp = ripples[i];
-              const age = elapsedSec - rp.start;
+              const age = Math.max(0, elapsedSec - rp.start);
               if (age > 1.6) {
                 ripples.splice(i, 1);
                 continue;
               }
               const prog = age / 1.6;
               const eased = 1 - Math.pow(1 - prog, 3);
-              const radius = eased * Math.min(viewW, viewH) * 0.42;
+              const radius = Math.max(0.5, eased * Math.min(viewW, viewH) * 0.42);
               const fade = (1 - prog) * (1 - prog) * 0.22;
               ctx.strokeStyle = `rgba(255, 192, 222, ${fade.toFixed(3)})`;
               ctx.lineWidth = (16 * (1 - prog * 0.6)) / Math.max(1, camera.zoom * 0.7);
@@ -791,7 +795,13 @@ export default function App() {
       }
 
       needsRender = false;
-      rafId = requestAnimationFrame(renderFrame);
+      } catch (err) {
+        console.error('Render frame error:', err);
+      } finally {
+        if (!isDisposed) {
+          rafId = requestAnimationFrame(renderFrame);
+        }
+      }
     };
 
     const loadPortraitSource = async () => {
@@ -885,7 +895,9 @@ export default function App() {
         const rect = canvas.getBoundingClientRect();
         const worldX = (e.clientX - rect.left - viewW / 2 - camera.panX) / camera.zoom + viewW / 2;
         const worldY = (e.clientY - rect.top - viewH / 2 - camera.panY) / camera.zoom + viewH / 2;
-        ripples.push({ x: worldX, y: worldY, start: (performance.now() - startTime) * 0.001 });
+        if (ripples.length > 24) ripples.shift();
+        ripples.push({ x: worldX, y: worldY, start: lastElapsedSec });
+        needsRender = true;
       }
       camera.isDragging = false;
       canvas.classList.remove('dragging');

@@ -1,11 +1,11 @@
 /**
  * Plays Adele - "Lovesong" (official topic audio: SCr2nU3CLzE, fallback: mu73q6oRjuk)
- * via the official YouTube IFrame Player API, trimmed to loop from 1:30 (90s) to 2:20 (140s).
+ * via the official YouTube IFrame Player API, trimmed to loop from 1:38 (98s) to 2:20 (140s).
  */
 
 const PRIMARY_VIDEO_ID = 'SCr2nU3CLzE';  // Adele - Lovesong (Adele - Topic)
 const FALLBACK_VIDEO_ID = 'mu73q6oRjuk'; // Adele - Lovesong (Lyrics)
-const START_SECONDS = 98;  // 1:30
+const START_SECONDS = 98;  // 1:38
 const END_SECONDS = 140;   // 2:20
 
 let ytApiPromise = null;
