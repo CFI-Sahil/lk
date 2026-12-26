@@ -5,7 +5,7 @@
 
 const PRIMARY_VIDEO_ID = 'SCr2nU3CLzE';  // Adele - Lovesong (Adele - Topic)
 const FALLBACK_VIDEO_ID = 'mu73q6oRjuk'; // Adele - Lovesong (Lyrics)
-const START_SECONDS = 90;  // 1:30
+const START_SECONDS = 98;  // 1:30
 const END_SECONDS = 140;   // 2:20
 
 let ytApiPromise = null;
