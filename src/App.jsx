@@ -347,7 +347,7 @@ export default function App() {
         'splash+=0.9'
       );
 
-      timeline.to({}, { duration: 1.5 });
+      timeline.to({}, { duration: 3.0 });
 
       // Scene 3: Splash & "I Love You Kajal" zoom/swirl into thousands of "I Love You" particles
       timeline.to(
