@@ -1,11 +1,12 @@
 /**
- * Plays Ed Sheeran - "Perfect" via the official YouTube IFrame Player API.
- * Uses a 240x240 near-invisible in-viewport host (YouTube blocks/throttles 1x1 offscreen embeds),
- * tries immediate unmuted playback, and keeps a gesture listener until unmuted playback is confirmed.
+ * Plays Adele - "Lovesong" (official topic audio: SCr2nU3CLzE, fallback: mu73q6oRjuk)
+ * via the official YouTube IFrame Player API, trimmed to loop from 1:30 (90s) to 2:20 (140s).
  */
 
-const PRIMARY_VIDEO_ID = 'iKzRIweSBLA';  // Ed Sheeran - Perfect [Official Lyric Video]
-const FALLBACK_VIDEO_ID = '2Vv-BfVoq4g'; // Ed Sheeran - Perfect (Official Music Video)
+const PRIMARY_VIDEO_ID = 'SCr2nU3CLzE';  // Adele - Lovesong (Adele - Topic)
+const FALLBACK_VIDEO_ID = 'mu73q6oRjuk'; // Adele - Lovesong (Lyrics)
+const START_SECONDS = 90;  // 1:30
+const END_SECONDS = 140;   // 2:20
 
 let ytApiPromise = null;
 
@@ -42,20 +43,26 @@ export class PerfectMusicPlayer {
     this._gestureAttached = false;
     this._onGesture = null;
     this._checkTimer = null;
+    this._loopTimer = null;
   }
 
-  _tryUnmuteAndPlay() {
-    if (!this.player || this.disposed) return false;
-    try {
-      this.player.unMute();
-      this.player.setVolume(85);
-      this.player.playVideo();
-      const state = this.player.getPlayerState();
-      const muted = this.player.isMuted();
-      return state === 1 && !muted;
-    } catch {
-      return false;
-    }
+  _startLoopMonitor() {
+    if (this._loopTimer) return;
+    this._loopTimer = setInterval(() => {
+      if (this.disposed || !this.player) return;
+      try {
+        const state = this.player.getPlayerState();
+        if (state === 1) {
+          const cur = this.player.getCurrentTime();
+          if (cur >= END_SECONDS || cur < START_SECONDS - 1) {
+            this.player.seekTo(START_SECONDS, true);
+            this.player.playVideo();
+          }
+        }
+      } catch {
+        // ignore if player isn't ready
+      }
+    }, 350);
   }
 
   _attachGestureFallback() {
@@ -65,11 +72,14 @@ export class PerfectMusicPlayer {
     this._onGesture = () => {
       if (!this.player || this.disposed) return;
       try {
+        const cur = this.player.getCurrentTime();
+        if (cur < START_SECONDS || cur >= END_SECONDS) {
+          this.player.seekTo(START_SECONDS, true);
+        }
         this.player.unMute();
         this.player.setVolume(85);
         this.player.playVideo();
 
-        // Confirm shortly after that playback is genuinely unmuted & playing before detaching
         setTimeout(() => {
           if (this.disposed || !this.player) return;
           try {
@@ -106,7 +116,6 @@ export class PerfectMusicPlayer {
     const YT = await loadYouTubeAPI();
     if (this.disposed || !this.mountEl) return;
 
-    // Attach gesture listener right away so even early clicks during API load unlock sound
     this._attachGestureFallback();
 
     this.player = new YT.Player(this.mountEl, {
@@ -116,8 +125,8 @@ export class PerfectMusicPlayer {
       playerVars: {
         autoplay: 1,
         mute: 0,
-        loop: 1,
-        playlist: PRIMARY_VIDEO_ID,
+        start: START_SECONDS,
+        end: END_SECONDS,
         controls: 0,
         disablekb: 1,
         fs: 0,
@@ -130,7 +139,9 @@ export class PerfectMusicPlayer {
       events: {
         onReady: (e) => {
           if (this.disposed) return;
+          this._startLoopMonitor();
           try {
+            e.target.seekTo(START_SECONDS, true);
             e.target.unMute();
             e.target.setVolume(85);
             e.target.playVideo();
@@ -146,8 +157,8 @@ export class PerfectMusicPlayer {
               if (state === 1 && !muted) {
                 this._removeGestureFallback();
               } else {
-                // Prime muted playback so audio resumes instantly on first click/tap
                 this.player.mute();
+                this.player.seekTo(START_SECONDS, true);
                 this.player.playVideo();
               }
             } catch {
@@ -166,6 +177,7 @@ export class PerfectMusicPlayer {
               // ignore
             }
           } else if (e.data === YT.PlayerState.ENDED) {
+            e.target.seekTo(START_SECONDS, true);
             e.target.playVideo();
           }
         },
@@ -173,7 +185,11 @@ export class PerfectMusicPlayer {
           if (this.disposed || this.triedFallback || !this.player) return;
           this.triedFallback = true;
           try {
-            this.player.loadVideoById(FALLBACK_VIDEO_ID);
+            this.player.loadVideoById({
+              videoId: FALLBACK_VIDEO_ID,
+              startSeconds: START_SECONDS,
+              endSeconds: END_SECONDS,
+            });
             this.player.unMute();
             this.player.setVolume(85);
             this.player.playVideo();
@@ -190,6 +206,10 @@ export class PerfectMusicPlayer {
     if (this._checkTimer) {
       clearTimeout(this._checkTimer);
       this._checkTimer = null;
+    }
+    if (this._loopTimer) {
+      clearInterval(this._loopTimer);
+      this._loopTimer = null;
     }
     this._removeGestureFallback();
     if (this.player && typeof this.player.destroy === 'function') {
