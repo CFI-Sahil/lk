@@ -1,9 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { HERO_TEXT, PHRASE, SEGMENTS, buildPortraitParticles, loadImage } from './portraitEngine';
+import { PHRASE, SEGMENTS, buildPortraitParticles, loadImage } from './portraitEngine';
+import { createBakedPortraitCanvas } from './bakedPortraitLoader';
 import { PerfectMusicPlayer } from './perfectPlayer';
 
-const PORTRAIT_SRC = '/portrait.png';
+const PORTRAIT_SRC = './portrait.png';
+const HERO_LINES = [
+  'If love had a thousand beginnings,',
+  "I'd choose you in every one",
+];
 const SCALE_BUCKETS = [0.85, 1.0, 1.22, 1.5, 1.85];
 const SPLASH_PINKS = [
   [255, 182, 210],
@@ -539,9 +544,10 @@ export default function App() {
         ctx.restore();
       }
 
-      // Scene 2 & 3: Center "I Love You Kajal" hero typography in pure white
+      // Scene 2 & 3: Center opening quote in pure white (2 centered lines)
       if (anim.heroOpacity > 0.005) {
-        const heroFontSize = Math.max(30, Math.min(viewW * 0.072, 84));
+        const heroFontSize = Math.max(22, Math.min(viewW * 0.044, 52));
+        const lineHeight = heroFontSize * 1.32;
         ctx.save();
         ctx.translate(viewW / 2, viewH / 2);
         ctx.scale(anim.heroScale, anim.heroScale);
@@ -551,7 +557,8 @@ export default function App() {
         ctx.shadowColor = 'rgba(255, 255, 255, 0.75)';
         ctx.shadowBlur = anim.heroGlow;
         ctx.fillStyle = `rgba(255, 255, 255, ${anim.heroOpacity.toFixed(4)})`;
-        ctx.fillText(HERO_TEXT, 0, 0);
+        ctx.fillText(HERO_LINES[0], 0, -lineHeight * 0.5);
+        ctx.fillText(HERO_LINES[1], 0, lineHeight * 0.5);
         ctx.restore();
       }
 
@@ -787,15 +794,24 @@ export default function App() {
       rafId = requestAnimationFrame(renderFrame);
     };
 
+    const loadPortraitSource = async () => {
+      try {
+        return await loadImage(PORTRAIT_SRC);
+      } catch {
+        // Use separate baked luminance canvas when no image file is deployed
+        return createBakedPortraitCanvas();
+      }
+    };
+
     const startExperience = async () => {
       try {
         if (document.fonts && document.fonts.ready) {
           await document.fonts.ready;
         }
-        const img = await loadImage(PORTRAIT_SRC);
+        const source = await loadPortraitSource();
         if (isDisposed) return;
 
-        portraitData = buildPortraitParticles(img, viewW, viewH);
+        portraitData = buildPortraitParticles(source, viewW, viewH);
         staticCanvas = buildStaticCache(portraitData, dpr);
         runTimeline();
       } catch (err) {
@@ -919,9 +935,9 @@ export default function App() {
         resizeCanvas();
         if (portraitData) {
           try {
-            const img = await loadImage(PORTRAIT_SRC);
+            const source = await loadPortraitSource();
             if (!isDisposed) {
-              portraitData = buildPortraitParticles(img, viewW, viewH);
+              portraitData = buildPortraitParticles(source, viewW, viewH);
               staticCanvas = buildStaticCache(portraitData, dpr);
               clampCamera();
               needsRender = true;
